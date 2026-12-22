@@ -38,12 +38,11 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
 .sign .words { min-height: calc(var(--h) * 2 + var(--u) * 1.74); } /* every answer fits, so the barrier never jumps */
 .sign h1 { font-size: var(--h); max-width: 11.6em; padding-right: 0.2em; }
 .under { font-weight: 700; font-size: var(--u); line-height: 1.16; margin-top: 0.42em; color: var(--yellow); max-width: 27em; text-wrap: balance; }
-.lang { position: absolute; z-index: 3; top: clamp(6px, 1.6vh, 16px); right: max(var(--gap), calc((100% - var(--page)) / 2)); background: none; border: 0; border-bottom: 2px solid currentColor; padding: 8px 0 2px; font-size: 16px; font-weight: 700; }
+.lang { position: absolute; z-index: 3; top: clamp(6px, 1.6vh, 16px); right: max(var(--gap), calc((100% - var(--page)) / 2)); background: var(--blue); border: 0; border-bottom: 2px solid currentColor; padding: 8px 0 2px 6px; font-size: 16px; font-weight: 700; }
 
 .field { position: relative; min-height: 190px; padding-top: 20px; padding-bottom: 40px; display: grid; grid-template-rows: 1fr auto; }
 .field canvas { --dot: #e9f1fb; --dot-owing: #ffc21a; width: 100%; height: 100%; min-height: 0; position: relative; display: block; contain: size; }
-.legend { font-size: 15px; line-height: 1.3; padding: 8px 150px 0 0; text-align: right; color: #d5e3f5; transition: opacity 0.3s; }
-[data-gone='true'] .legend { opacity: 0; }
+.legend { font-size: 15px; line-height: 1.3; padding: 8px 150px 0 0; text-align: right; color: #d5e3f5; }
 
 .arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .arm .red { fill: var(--red); }
@@ -151,7 +150,7 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
   .gate:not([data-state='waiting']) .slip.stop .word { padding: 7px 9px 4px; }
   .gate:not([data-state='waiting']) .slip.you .word { font-size: 38px; }
   .gate:not([data-state='waiting']) .slip:has(~ .mine) { display: none; }
-  [data-gone='true'] .legend { display: none; }
+  [data-gone='true'] .legend { padding-right: 52px; }
   .slip .false { left: auto; right: 4px; translate: 0 -50%; font-size: 27px; }
   .stamp { flex: none; min-height: 150px; }
 }

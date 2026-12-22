@@ -62,7 +62,7 @@ export function rollHtml(roll: Roll, t: Copy, lang: Lang): string {
     const wrong = broken.has(i);
     const state = [tone, wrong ? 'wrong' : '', i === roll.target ? (roll.verdict?.whole ? 'mine target' : 'mine') : '', i === roll.rubbed ? 'rubbed' : ''].join(' ');
     return `<li class="slip ${state}" data-seq="${i}">
-      <p class="no"><span>n° ${entry.seq + 1}</span><time>${time}</time></p>
+      <p class="no"><span>${t.slip.number} ${entry.seq + 1}</span><time>${time}</time></p>
       <h3>${escape(title)}</h3>
       <dl>${lines}</dl>
       <p class="word">${escape(word)}</p>
@@ -72,7 +72,7 @@ export function rollHtml(roll: Roll, t: Copy, lang: Lang): string {
   });
   if (roll.checkpoint) {
     const bad = roll.verdict !== undefined && roll.verdict.stamp !== 'ok';
-    slips.push(`<li class="stamp${bad ? ' bad' : ''}"><p>${bad ? t.slip.stampBad : t.slip.stamp}</p><b>n° ${roll.checkpoint.seq + 1}</b><span>${print(roll.checkpoint.hash)}</span></li>`);
+    slips.push(`<li class="stamp${bad ? ' bad' : ''}"><p>${bad ? t.slip.stampBad : t.slip.stamp}</p><b>${t.slip.number} ${roll.checkpoint.seq + 1}</b><span>${print(roll.checkpoint.hash)}</span></li>`);
   }
   return slips.join('');
 }

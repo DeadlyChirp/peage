@@ -2,7 +2,7 @@ import agent from '../results/agent.json' with { type: 'json' };
 import { recompute, reseal, verify, type Entry } from '../src/core/audit.ts';
 import { canonical } from '../src/core/canonical.ts';
 import { openBooth, openLocalBooth, type Booth, type Refusal } from './booth.ts';
-import type { Copy, Lang } from './copy.ts';
+import { number, type Copy, type Lang } from './copy.ts';
 import { openingRoll } from './opening.ts';
 import { Scene } from './scene.ts';
 import { rollHtml, type Roll } from './slips.ts';
@@ -184,6 +184,8 @@ export class Gate {
     this.#scene.label(t.tab);
     this.#scene.set(open, open && !busy, this.#state !== 'waiting');
     this.#find('dots').setAttribute('aria-label', open ? t.dotsLabel.none : t.dotsLabel.all);
+    const left = this.#roll.entries.map(({ data }) => (data.figures as { left?: number } | undefined)?.left).find((n) => n !== undefined);
+    this.#root.querySelector('.legend')!.textContent = open && !busy && left !== undefined ? t.dotsGone(number(this.#lang, left)) : t.dots;
     this.#find('headline').textContent = t.headline[shown];
     this.#find('under').textContent = shown === 'forged' ? t.under.forged(this.#roll.verdict?.broken.length ?? 0) : t.under[shown];
     this.#renderControls();
@@ -192,7 +194,9 @@ export class Gate {
   }
 
   #renderRoll(): void {
-    this.#find('roll').innerHTML = rollHtml(this.#roll, this.#copy, this.#lang);
+    // Before the answer the stopped ticket comes last: the stamp has nothing to protect yet.
+    const roll = this.#state === 'waiting' ? { ...this.#roll, checkpoint: null } : this.#roll;
+    this.#find('roll').innerHTML = rollHtml(roll, this.#copy, this.#lang);
   }
 
   #renderProof(): void {
@@ -217,7 +221,7 @@ export class Gate {
       waiting: () => [button(t.lift, () => this.#decide(true)), button(t.keep, () => this.#decide(false), true)],
       yes: () => (busy ? [] : [say(t.dare[this.#answer]), button(t.rub[this.#answer], () => this.#forge()), button(t.again, () => this.#again(), true)]),
       no: () => parts.yes(),
-      forged: () => [button(t.reseal, () => this.#reseal()), button(t.restore, () => this.#restore(), true)],
+      forged: () => [button(t.reseal, () => this.#reseal()), button(t.restore, () => this.#restore(), true), button(t.again, () => this.#again(), true)],
       resealed: () => [button(t.restore, () => this.#restore()), button(t.again, () => this.#again(), true)],
     };
     const controls = this.#find('controls');

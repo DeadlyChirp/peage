@@ -27,11 +27,21 @@ test('the first screen is complete without any script', async ({ browser }) => {
   await page.close();
 });
 
+test('touching anything before answering keeps the stopped ticket in view', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#headline').click();
+  await expect(page.locator('#proof')).toContainText('En direct');
+  await expect(page.locator('.slip').last()).toContainText('Arrêté');
+  await expect(page.locator('.slip').last()).toBeVisible();
+  await expect(page.locator('.stamp')).toHaveCount(0);
+});
+
 test('lift: the customers go, and rubbing out the yes shows', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Lever la barrière').click();
   await expect(page.locator('#headline')).toHaveText(/4\s312 clients effacés/);
   await expect(page.locator('#proof')).toContainText('vos appels passent par le serveur');
+  await expect(page.locator('.legend')).toHaveText(/Les 5\s174 autres clients/);
   await button(page, 'Gommer mon oui').click();
   await expect(page.locator('#under')).toContainText('3 sont faux');
   await expect(page.locator('.slip.wrong')).toHaveCount(3);
