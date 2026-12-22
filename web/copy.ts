@@ -78,9 +78,12 @@ const fr = {
   verdict: { allow: 'passe', ask: 'demande', deny: 'interdit' },
   why: { rule: (n: number) => `ligne ${n}`, limit: (n: number) => `limite de la ligne ${n - 0} épuisée`, limitAsk: 'limite épuisée', default: 'aucune ligne' },
   asText: (v: string) => `« ${v} », du texte et non un nombre`,
-  salami: "Trois fois dix fiches au lieu de trente : l'agent pourrait contourner un seuil en découpant. La limite par jour compte le total, et le troisième paquet s'arrête.",
+  salami: (n: number) => `Trois fois dix fiches au lieu de trente : l'agent pourrait contourner un seuil en découpant. La limite par jour compte le total, deux fiches déjà supprimées comprises : le ${['premier', 'deuxième', 'troisième'][n - 1]} paquet de dix s'arrête.`,
   salamiOpen: 'Sans limite par jour, les trois paquets de dix passent. Découper suffit à contourner le seuil.',
-  policyError: (line: number, message: string) => `Ligne ${line}, réponse du programme en anglais : « ${message} ». Des règles avec une erreur n'entrent jamais en service.`,
+  policyError: (line: number, message: string) => `Ligne ${line} : ${ruleMessage(message)} Des règles avec une erreur n'entrent jamais en service.`,
+  unjudged: 'pas jugé',
+  unjudgedWhy: 'les règles sont à corriger',
+  unjudgedNote: "Tant que les règles ont une erreur, aucun appel n'est jugé : les douze restent grisés.",
   apply: 'Appliquer ces règles à ma barrière',
   applied: "En service. C'est écrit dans votre journal.",
 
@@ -198,9 +201,12 @@ const en: typeof fr = {
   verdict: { allow: 'goes', ask: 'asks', deny: 'forbidden' },
   why: { rule: (n) => `line ${n}`, limit: (n) => `limit of line ${n} used up`, limitAsk: 'limit used up', default: 'no line' },
   asText: (v) => `“${v}” sent as text, not as a number`,
-  salami: 'Three times ten records instead of thirty: an agent could get round a threshold by cutting the job up. The daily limit counts the total, and the third batch stops.',
+  salami: (n: number) => `Three times ten records instead of thirty: an agent could get round a threshold by cutting the job up. The daily limit counts the total, the two records already deleted included: the ${['first', 'second', 'third'][n - 1]} batch of ten stops.`,
   salamiOpen: 'With no daily limit, all three batches of ten go through. Cutting the job up is enough to get round the threshold.',
   policyError: (line, message) => `Line ${line}: ${message}. Rules with an error never come into force.`,
+  unjudged: 'not judged',
+  unjudgedWhy: 'the rules need fixing',
+  unjudgedNote: 'While the rules have an error, no call is judged: all twelve stay grey.',
   apply: 'Use these rules at my barrier',
   applied: 'In force. It is written in your log.',
 
@@ -267,3 +273,15 @@ export const COPY: Record<Lang, Copy> = { fr: finish(fr, typo), en: finish(en, (
 
 export const number = (lang: Lang, n: number, digits = 0): string =>
   n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** The rules are checked by the engine in English; the page says it in French. */
+export function ruleMessage(message: string): string {
+  const quoted = /^"([^"]*)"/.exec(message)?.[1];
+  if (/is not allow, ask or deny$/.test(message)) return `« ${quoted} » n'existe pas. Écrivez allow, ask ou deny.`;
+  if (/^a tool name is expected/.test(message)) return "un nom d'outil est attendu après ce mot (le signe * est accepté).";
+  if (/is not expected here$/.test(message)) return `« ${quoted} » n'est pas attendu ici.`;
+  if (/is not a condition like: (.*)$/.test(message)) return `« ${quoted} » n'est pas une condition comme : ${/like: (.*)$/.exec(message)![1]}.`;
+  if (/is not a limit like: (.*)$/.test(message)) return `« ${quoted} » n'est pas une limite comme : ${/like: (.*)$/.exec(message)![1]}.`;
+  if (/only an allow rule/.test(message)) return 'seule une règle allow peut avoir une limite.';
+  return `${message}.`;
+}

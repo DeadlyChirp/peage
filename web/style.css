@@ -177,6 +177,8 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
 .lanes svg { width: 30px; height: 30px; display: block; }
 .lanes b { font-weight: 700; }
 .lanes small { font-size: 15px; color: #474d50; }
+.lanes .unjudged { color: #6c726f; }
+.lanes .unjudged .result { font-weight: 600; }
 .lanes .result { text-align: right; font-weight: 700; }
 .lanes .result small { display: block; font-weight: 400; }
 

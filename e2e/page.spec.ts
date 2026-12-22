@@ -117,6 +117,26 @@ test('the rates: opening everything lets the twelve calls through, a typo is nam
   await expect(page.locator('.tariff .error')).toBeVisible();
 });
 
+test('rules with an error judge nothing: no old verdict stays, the message is in French, and the sentence follows the list', async ({ page }) => {
+  await page.goto('/');
+  const lanes = page.locator('.lanes li');
+  // The sentence says which packet stops: it must be the one where the list shows it.
+  const stopped = await lanes.evaluateAll((items) => items.slice(3, 6).findIndex((li) => !li.textContent!.includes('passe')) + 1);
+  expect(stopped).toBeGreaterThan(0);
+  await expect(page.locator('#salami')).toContainText(['premier', 'deuxième', 'troisième'][stopped - 1]!);
+  await button(page, 'Tout ouvrir').click();
+  await page.locator('.table textarea').fill('alow *');
+  await expect(page.locator('.tariff .error')).toContainText(/«\s*alow\s*»\s*n.existe pas\. Écrivez allow, ask ou deny\./);
+  await expect(page.locator('.tariff .error')).not.toContainText('anglais');
+  await expect(lanes).toHaveCount(12);
+  await expect(lanes.filter({ hasText: 'pas jugé' })).toHaveCount(12);
+  for (const word of ['passe,', 'demande', 'interdit']) await expect(page.locator('.lanes')).not.toContainText(word);
+  await expect(page.locator('.lanes li.unjudged').first()).toBeVisible();
+  // Mended rules judge again.
+  await page.locator('.table textarea').fill('allow *');
+  await expect(lanes.filter({ hasText: 'pas jugé' })).toHaveCount(0);
+});
+
 test('the overnight trap: the changed tool is closed until a human accepts the new sentence', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Laisser passer la nuit').click();

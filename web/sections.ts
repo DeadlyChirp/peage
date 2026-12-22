@@ -42,6 +42,7 @@ export function judgeDay(text: string): { verdicts: Verdict[] } | { line: number
   };
 }
 
+const GREY = '<svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="4" fill="#c9cdc8"/><path d="M9 15h12" stroke="#8a908c" stroke-width="4" stroke-linecap="round"/></svg>';
 const SIGNS = {
   allow: '<svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="4" fill="#14171a"/><path d="M15 24V8M8 14l7-7 7 7" fill="none" stroke="#35d07f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ask: '<svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="4" fill="#ffc21a"/><path d="M6 22 22 9" stroke="#cf1420" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="21" r="4" fill="#1c2023"/></svg>',
@@ -74,6 +75,9 @@ export function tariff(root: HTMLElement, booth: GetBooth): Section {
     find<HTMLButtonElement>('#apply').disabled = !('verdicts' in day);
     if (!('verdicts' in day)) {
       error.textContent = t.policyError(day.line, day.message);
+      // Rules with an error judge nothing: the twelve calls stay, grey, and say so. An old verdict is never shown.
+      find('.lanes').innerHTML = TWELVE.map((call) => `<li class="unjudged">${GREY}<span><b>${escape(t.tool[call.tool] ?? call.tool)}</b><br /><small>${escape(args(call.args))}</small></span><span class="result">${t.unjudged}<small>${t.unjudgedWhy}</small></span></li>`).join('');
+      find('#salami').textContent = t.unjudgedNote;
       return;
     }
     find('.lanes').innerHTML = TWELVE.map((call, i) => {
@@ -81,7 +85,9 @@ export function tariff(root: HTMLElement, booth: GetBooth): Section {
       return `<li>${SIGNS[v.action]}<span><b>${escape(t.tool[call.tool] ?? call.tool)}</b><br /><small>${escape(args(call.args))}</small></span><span class="result">${t.verdict[v.action]}<small>${why(v)}</small></span></li>`;
     }).join('');
     const batches = day.verdicts.slice(3, 6).map((v) => v.action);
-    find('#salami').textContent = batches.every((a) => a === 'allow') ? t.salamiOpen : batches[0] === 'allow' ? t.salami : '';
+    // The sentence is worked out from the verdicts, so that it always agrees with the list.
+    const stops = batches.findIndex((a) => a !== 'allow');
+    find('#salami').textContent = stops < 0 ? t.salamiOpen : batches[0] === 'allow' ? t.salami(stops + 1) : '';
   }
 
   area.addEventListener('input', () => { find('#applied').textContent = ''; show(); });
