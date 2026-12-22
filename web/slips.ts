@@ -25,6 +25,10 @@ function rows(data: Data, names: Record<string, string>, lang: Lang): string {
   return Object.entries(data).slice(0, 4).map(([k, v]) => `<div><dt>${escape(names[k] ?? k)}</dt><dd>${escape(value(v, lang))}</dd></div>`).join('');
 }
 
+/** Everything a human is about to approve: every value, none shortened. */
+export const argsHtml = (args: unknown, t: Copy, lang: Lang): string =>
+  `<dl class="args">${Object.entries((args ?? {}) as Data).map(([k, v]) => `<div><dt>${escape(t.slip.args[k] ?? k)}</dt><dd>${escape(typeof v === 'number' || (typeof v === 'string' && v.length <= 40 && !/^\d+$/.test(v)) ? value(v, lang) : JSON.stringify(v))}</dd></div>`).join('')}</dl>`;
+
 /** What a ticket says: a title, a few lines, and one word in large type. */
 function describe({ kind, data }: Entry, t: Copy, lang: Lang): { title: string; lines: string; word: string; tone: string } {
   const s = t.slip;

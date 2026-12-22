@@ -23,7 +23,7 @@ for (const width of widths.split(',').map(Number)) {
   await page.getByRole('button', { name: 'Gommer mon oui' }).click();
   await page.waitForTimeout(500);
   await shot('5-forged');
-  await page.getByRole('button', { name: 'Refaire toutes les empreintes' }).click();
+  await page.getByRole('button', { name: 'Recalculer tous les codes' }).click();
   await page.waitForTimeout(500);
   await shot('6-resealed');
   await page.getByRole('button', { name: 'Rejouer' }).click();

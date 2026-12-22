@@ -18,6 +18,7 @@ test('the first screen is complete without any script', async ({ browser }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('veut effacer 4 312 clients');
   await expect(page.locator('.slip').last()).toContainText('Arrêté');
+  await expect(page.locator('.by')).toContainText('Projet personnel de Thanh Long TANG');
   await page.close();
 });
 
@@ -29,10 +30,10 @@ test('lift: the customers go, and rubbing out the yes shows', async ({ page }) =
   await button(page, 'Gommer mon oui').click();
   await expect(page.locator('#under')).toContainText('3 sont faux');
   await expect(page.locator('.slip.wrong')).toHaveCount(3);
-  await button(page, 'Refaire toutes les empreintes').click();
+  await button(page, 'Recalculer tous les codes').click();
   await expect(page.locator('.slip.wrong')).toHaveCount(0);
   await expect(page.locator('.stamp')).toContainText('autre chose');
-  await button(page, 'Remettre le vrai rouleau').click();
+  await button(page, 'Remettre le vrai journal').click();
   await expect(page.locator('#headline')).toHaveText(/4\s312 clients effacés/);
   expect(errors.get(page)).toEqual([]);
 });
@@ -49,13 +50,12 @@ test('keep it down: nobody is deleted, and the no is in the log', async ({ page 
 test('the arm can be lifted by hand, and falls back when it is not lifted enough', async ({ page, isMobile }) => {
   test.skip(isMobile, 'drawn with the mouse here; touch goes through the same pointer events');
   await page.goto('/');
-  const box = (await page.locator('.scene').boundingBox())!;
-  const post = (await page.locator('.gate .button').first().boundingBox())!;
-  const y = post.y - 100;
+  const arm = (await page.locator('#arm .hit').boundingBox())!;
+  const [x, y] = [arm.x + 160, arm.y + arm.height / 2];
   const drag = async (up: number) => {
-    await page.mouse.move(box.x + 300, y);
+    await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(box.x + 300, y - up, { steps: 12 });
+    await page.mouse.move(x, y - up, { steps: 12 });
     await page.mouse.up();
   };
   await drag(40);
@@ -117,7 +117,7 @@ test('an agent from outside: its request appears on the page, and the link opens
   })).json()) as { result: { content: { text: string }[] } };
   const waiting = (await call()).result.content[0]!.text;
   expect(waiting).toContain('A human must approve');
-  const mine = page.locator('.plug .waiting li').filter({ hasText: '2500' });
+  const mine = page.locator('.plug .waiting li').filter({ hasText: /2\s500/ });
   await expect(mine).toBeVisible({ timeout: 10_000 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await mine.getByRole('button').last().click();
@@ -130,9 +130,11 @@ test('an agent from outside: its request appears on the page, and the link opens
   await expect.poll(async () => (await call()).result.content[0]!.text).toContain('refused');
 });
 
-test('in English, and it stays English', async ({ page }) => {
+test('in English by address, or by the button, which is remembered', async ({ page }) => {
   await page.goto('/?lang=en');
   await expect(page.locator('#headline')).toContainText('wants to delete 4,312 customers');
+  await page.goto('/');
+  await page.locator('#lang').click();
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

@@ -62,7 +62,12 @@ export class BoothObject extends DurableObject<Env> {
     })());
   }
 
-  admit(visitor: string): 'ok' | 'visitor' | 'day' {
+  /** The counter keeps no address: a fingerprint made with a random value that is thrown away the next day. */
+  async admit(address: string): Promise<'ok' | 'visitor' | 'day'> {
+    const date = new Date().toISOString().slice(0, 10);
+    let salt = this.#store.get<{ date: string; value: string }>('salt');
+    if (salt?.date !== date) this.#store.put('salt', (salt = { date, value: randomId() }));
+    const visitor = (await sha256(`${salt.value} ${address}`)).slice(0, 16);
     return new Admission(this.#store, { perDay: this.env.SANDBOXES_PER_DAY, perVisitor: this.env.SANDBOXES_PER_VISITOR_HOUR }).admit(visitor, Date.now());
   }
   async sign(text: string): Promise<string> {
@@ -86,8 +91,7 @@ export default {
     if (pathname === '/api/key' && request.method === 'GET') return reply(200, await booth(env).publicKey(), 'public, max-age=3600');
     if (pathname === '/api/sandbox' && request.method === 'POST') {
       if (request.headers.get('sec-fetch-site') === 'cross-site') return reply(403, { error: 'origin' });
-      // Hashed with the day, so the counter never holds an address.
-      const admitted = await booth(env).admit((await sha256(`${new Date().toISOString().slice(0, 10)} ${ip}`)).slice(0, 16));
+      const admitted = await booth(env).admit(ip);
       if (admitted !== 'ok') return reply(429, { error: admitted });
       const [id, ownerKey] = [randomId(), randomId()];
       const expiresAt = await env.SANDBOX.get(env.SANDBOX.idFromName(id)).start(id, origin, ownerKey);

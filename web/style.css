@@ -33,11 +33,12 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
 /* ---- the gate: a road sign above, the road below, the arm between them ---- */
 .gate { position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-height: max(100svh, 640px); background: var(--blue); color: var(--white); }
 .sign, .field, .road { padding-inline: max(var(--gap), calc((100% - var(--page)) / 2)); }
-.sign { padding-top: clamp(18px, 4.4vh, 44px); position: relative; }
+.sign { padding-top: clamp(14px, 2.6vh, 26px); position: relative; }
+.by { font-size: 15px; line-height: 1.3; color: #d5e3f5; padding-right: 110px; margin-bottom: clamp(10px, 2vh, 18px); }
 .sign .words { min-height: calc(var(--h) * 2 + var(--u) * 1.74); } /* every answer fits, so the barrier never jumps */
 .sign h1 { font-size: var(--h); max-width: 11.6em; padding-right: 0.2em; }
 .under { font-weight: 700; font-size: var(--u); line-height: 1.16; margin-top: 0.42em; color: var(--yellow); max-width: 27em; text-wrap: balance; }
-.lang { position: absolute; z-index: 3; top: clamp(14px, 3vh, 30px); right: max(var(--gap), calc((100% - var(--page)) / 2)); background: none; border: 0; border-bottom: 2px solid currentColor; padding: 8px 0 2px; font-size: 16px; font-weight: 700; }
+.lang { position: absolute; z-index: 3; top: clamp(6px, 1.6vh, 16px); right: max(var(--gap), calc((100% - var(--page)) / 2)); background: none; border: 0; border-bottom: 2px solid currentColor; padding: 8px 0 2px; font-size: 16px; font-weight: 700; }
 
 .field { position: relative; min-height: 190px; padding-top: 20px; padding-bottom: 40px; display: grid; grid-template-rows: 1fr auto; }
 .field canvas { --dot: #e9f1fb; --dot-owing: #ffc21a; width: 100%; height: 100%; min-height: 0; position: relative; display: block; contain: size; }
@@ -114,6 +115,7 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
 
 [data-state='waiting'] .roll .slip:first-child:not(:last-child) { display: none; }
 [data-state='waiting'] .roll .slip { flex-basis: 226px; }
+[data-state='waiting'] .roll .print { display: none; } /* the codes only mean something once there is an answer to protect */
 
 @media (max-width: 1000px) { .road { grid-template-columns: minmax(0, 1fr) 236px; column-gap: 22px; } }
 
@@ -121,8 +123,9 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
   .sign .words { min-height: calc(var(--h) * 3 + var(--u) * 1.74); }
   .sign h1 { padding-right: 0.5em; }
   .under { padding-right: 30px; }
-  .lang { position: static; float: right; margin: -6px 0 4px 12px; }
-  .field { min-height: 190px; padding-top: 12px; padding-bottom: 46px; }
+  .lang { position: static; float: right; margin: -8px 0 0 12px; }
+  .by { font-size: 14px; padding-right: 0; }
+  .field { min-height: clamp(130px, 23svh, 190px); padding-top: 12px; padding-bottom: 46px; }
   .field { grid-template-rows: auto 1fr; }
   .legend { order: -1; font-size: 14px; padding: 0 0 8px; text-align: left; }
   .road { display: flex; flex-direction: column; align-items: stretch; padding-block: 24px 14px; gap: 14px; border-top-width: 5px; }
@@ -195,7 +198,9 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
 .waiting h3 { font: 900 22px/1.1 Overpass, sans-serif; }
 .waiting li { list-style: none; border-top: 2px dotted #b9b8ae; padding: 14px 0; }
 .waiting ul { padding: 0; margin-top: 12px; }
-.waiting pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.args { margin: 6px 0; }
+.args div { display: flex; justify-content: space-between; gap: 14px; }
+.args dd { text-align: right; overflow-wrap: anywhere; }
 .waiting .try { margin-top: 8px; }
 .waiting .small { font-family: Overpass, sans-serif; }
 

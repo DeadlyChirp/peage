@@ -21,7 +21,7 @@ export class Sandbox {
     this.#id = id;
     this.#store = store;
     this.gateway = new Gateway({
-      scope: id, store, sign, origins: [origin], desk: `${origin}/#desk`, ...(now ? { now } : {}),
+      scope: id, store, sign, origins: [origin], desk: `${origin}/#desk`, maxEntries: 200, ...(now ? { now } : {}),
       upstream: httpUpstream('https://customers.internal/mcp', { fetch: customerServer(store), headers: { authorization: 'Bearer fictional-upstream-key' } }),
     });
   }

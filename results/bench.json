@@ -2,14 +2,14 @@
   "measuredOn": "2026-12-22",
   "machine": "Intel(R) Core(TM) i7-14700HX",
   "node": "v24.20.0",
-  "calls": 50,
+  "calls": 1000,
   "direct": {
-    "p50": 7.49,
-    "p95": 18.16
+    "p50": 8.24,
+    "p95": 15.3
   },
   "throughGateway": {
-    "p50": 49.25,
-    "p95": 56.45
+    "p50": 51.61,
+    "p95": 57.94
   },
-  "decisionsPerSecond": 93226
+  "decisionsPerSecond": 117551
 }

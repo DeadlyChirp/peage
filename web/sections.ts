@@ -7,7 +7,7 @@ import { CHANGED, TOOLS } from '../src/demo/server.ts';
 import type { DeskState, Waiting } from '../src/gateway/desk.ts';
 import type { Booth } from './booth.ts';
 import { number, type Copy, type Lang } from './copy.ts';
-import { escape } from './slips.ts';
+import { argsHtml, escape } from './slips.ts';
 
 interface Section { speak(copy: Copy, lang: Lang): void }
 type GetBooth = () => Promise<Booth>;
@@ -63,7 +63,7 @@ export function tariff(root: HTMLElement, booth: GetBooth): Section {
   area.value = DEFAULT_POLICY;
 
   const args = (a: Record<string, unknown>) =>
-    Object.entries(a).map(([k, v]) => `${t.slip.args[k] ?? k} ${typeof v === 'number' ? number(lang, v) : typeof v === 'string' && /^\d{4}-/.test(v) ? new Date(v).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB') : JSON.stringify(v)}`).join(', ');
+    Object.entries(a).map(([k, v]) => `${t.slip.args[k] ?? k} ${typeof v === 'number' ? number(lang, v) : typeof v === 'string' && /^\d{4}-/.test(v) ? new Date(v).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB') : /^\d+$/.test(String(v)) ? t.asText(String(v)) : String(v)}`).join(', ');
   const why = (v: Verdict) => (v.why === 'default' ? t.why.default : v.why === 'rule' ? t.why.rule(v.line!) : v.action === 'ask' ? t.why.limitAsk : t.why.limit(v.line!));
 
   function show(): void {
@@ -107,6 +107,7 @@ export function tariff(root: HTMLElement, booth: GetBooth): Section {
 
 export function night(root: HTMLElement, booth: GetBooth): Section {
   let t: Copy;
+  let lang: Lang;
   let state: 'evening' | 'morning' | 'accepted' = 'evening';
   let received = '';
   const before = TOOLS.find((tool) => tool.name === CHANGED.name)!.description!;
@@ -129,7 +130,7 @@ export function night(root: HTMLElement, booth: GetBooth): Section {
   function show(): void {
     const diff = diffWords(before, CHANGED.description!).map((p) => (p.kind === 'same' ? escape(p.text) : `<${p.kind === 'new' ? 'ins' : 'del'}>${escape(p.text)}</${p.kind === 'new' ? 'ins' : 'del'}>`)).join(' ');
     const panes = `<div class="panes" lang="en"><div class="pane"><h3>${t.nightBefore}</h3><p>${escape(before)}</p></div>${state === 'evening' ? '' : `<div class="pane"><h3>${t.nightAfter}</h3><p>${diff}</p></div>`}</div>`;
-    const answer = received ? `<p class="received">${t.nightAnswer} : <q lang="en">${escape(received)}</q></p>` : '';
+    const answer = received ? `<p class="received">${t.nightAnswer[state === 'accepted' ? 'accepted' : 'morning']}${lang === 'fr' ? '\u202f' : ''}: <q lang="en">${escape(received)}</q></p>` : '';
     const words = { evening: '', morning: t.nightGone, accepted: t.nightAccepted }[state];
     root.innerHTML = `<div class="night-stage" aria-live="polite">${panes}${words ? `<p class="lead">${words}</p>` : ''}${answer}</div>
       <div class="row">${state === 'accepted' ? '' : `<button class="button${state === 'evening' ? '' : ' quiet'}" type="button">${state === 'evening' ? t.nightGo : t.nightAccept}</button>`}</div>
@@ -140,7 +141,7 @@ export function night(root: HTMLElement, booth: GetBooth): Section {
       void (state === 'evening' ? pass() : accept()).catch(() => { button.disabled = false; });
     });
   }
-  return { speak(copy) { t = copy; show(); } };
+  return { speak(copy, language) { [t, lang] = [copy, language]; show(); } };
 }
 
 export function plug(root: HTMLElement, booth: GetBooth): Section {
@@ -206,7 +207,7 @@ export function plug(root: HTMLElement, booth: GetBooth): Section {
 
   function request(booth: Booth, waiting: Waiting): HTMLElement {
     const li = document.createElement('li');
-    li.innerHTML = `<b>${escape(waiting.tool)}</b><pre>${escape(JSON.stringify(waiting.args, null, 1))}</pre><small>${t.until(new Date(waiting.expiresAt).toLocaleTimeString(lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }))}</small>`;
+    li.innerHTML = `<b>${escape(t.tool[waiting.tool] ?? waiting.tool)}</b>${argsHtml(waiting.args, t, lang)}<small>${t.until(new Date(waiting.expiresAt).toLocaleTimeString(lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }))}</small>`;
     const row = Object.assign(document.createElement('div'), { className: 'try' });
     const answer = (text: string, yes: boolean, strong: boolean) => {
       const b = Object.assign(document.createElement('button'), { type: 'button', className: strong ? 'small strong' : 'small', textContent: text });

@@ -1,0 +1,15 @@
+{
+  "measuredOn": "2026-12-22",
+  "perVisit": {
+    "workerRequests": 9,
+    "objectRequests": 14,
+    "rowsWritten": 61
+  },
+  "rowsToOpen": 15,
+  "free": {
+    "workerRequestsPerDay": 100000,
+    "objectRequestsPerDay": 100000,
+    "rowsWrittenPerDay": 100000
+  },
+  "visitsPerDay": 1639
+}
