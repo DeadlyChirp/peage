@@ -1,0 +1,1 @@
+{"measuredOn":"2026-12-22","machine":"","node":"","calls":1000,"direct":{"p50":1,"p95":2},"throughGateway":{"p50":3,"p95":5},"decisionsPerSecond":100000}

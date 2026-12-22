@@ -20,6 +20,8 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "@fontsource/overpass": "^5.3.1",
+    "@fontsource/share-tech-mono": "^5.3.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@modelcontextprotocol/server": "^2.6.0",

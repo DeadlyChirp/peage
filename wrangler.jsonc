@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "peage",
+  "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/mcp/*"] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SANDBOX", "class_name": "SandboxObject" },
+      { "name": "BOOTH", "class_name": "BoothObject" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SandboxObject", "BoothObject"] }],
+  "ratelimits": [{ "name": "PER_IP", "namespace_id": "8842", "simple": { "limit": 120, "period": 60 } }],
+  "vars": { "SANDBOXES_PER_DAY": 600, "SANDBOXES_PER_VISITOR_HOUR": 12 },
+  "observability": { "enabled": true }
+}

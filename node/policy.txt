@@ -1,0 +1,6 @@
+# First line that matches decides. No line: the call is refused.
+allow  list_customers    max 60 calls/hour
+allow  read_customer     max 60 calls/hour
+allow  delete_customers  when expected_rows <= 10  max 20 expected_rows/day
+ask    delete_customers
+deny   export_customers

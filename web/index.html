@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Péage : un agent IA veut effacer 4 312 clients</title>
+    <meta name="description" content="Un agent IA veut effacer 4 312 clients. Vous tenez la barrière, et vous ne pourrez pas cacher votre réponse." />
+    <meta name="theme-color" content="#0a4a9b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/overpass-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="gate" id="gate" data-state="waiting" aria-labelledby="headline">
+        <div class="sign">
+          <button class="lang" id="lang" type="button"></button>
+          <div class="words" aria-live="polite">
+            <h1 id="headline"></h1>
+            <p class="under" id="under"></p>
+          </div>
+        </div>
+        <div class="field" id="field">
+          <canvas id="dots" role="img"></canvas>
+          <p class="legend" data-t="dots"></p>
+        </div>
+        <div class="road">
+          <ol class="roll" id="roll" tabindex="0"></ol>
+          <div class="controls" id="controls"></div>
+          <p class="proof" id="proof"></p>
+        </div>
+        <svg class="arm" id="arm" aria-hidden="true"></svg>
+      </section>
+
+      <section class="sheet tariff" aria-labelledby="tariff-title">
+        <h2 id="tariff-title" data-t="tariffTitle"></h2>
+        <p class="lead" data-t="tariffLead"></p>
+        <div id="tariff"></div>
+      </section>
+
+      <section class="sheet night" aria-labelledby="night-title">
+        <h2 id="night-title" data-t="nightTitle"></h2>
+        <p class="lead" data-t="nightLead"></p>
+        <div id="night"></div>
+      </section>
+
+      <section class="sheet plug" id="desk" aria-labelledby="plug-title">
+        <h2 id="plug-title" data-t="plugTitle"></h2>
+        <p class="lead" data-t="plugLead"></p>
+        <div id="plug"></div>
+      </section>
+
+      <section class="sheet limits" aria-labelledby="limits-title">
+        <h2 id="limits-title" data-t="limitsTitle"></h2>
+        <div id="limits"></div>
+      </section>
+    </main>
+    <footer id="footer" data-t="footer"></footer>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

@@ -8,6 +8,8 @@ export interface Store {
   get<T>(key: string): T | undefined;
   put(key: string, value: unknown): void;
   entries(): Entry[];
+  /** The newest entry, read on its own: every call needs it, and the log grows. */
+  last(): Entry | undefined;
   addEntry(entry: Entry): void;
 }
 
@@ -24,6 +26,9 @@ export class MemoryStore implements Store {
   }
   entries(): Entry[] {
     return structuredClone(this.#log);
+  }
+  last(): Entry | undefined {
+    return this.#log.at(-1);
   }
   addEntry(entry: Entry): void {
     this.#log.push(structuredClone(entry));
@@ -51,6 +56,10 @@ export class SqlStore implements Store {
   }
   entries(): Entry[] {
     return this.#sql('SELECT entry FROM log ORDER BY seq').map((row) => JSON.parse(row.entry as string) as Entry);
+  }
+  last(): Entry | undefined {
+    const row = this.#sql('SELECT entry FROM log ORDER BY seq DESC LIMIT 1')[0];
+    return row === undefined ? undefined : (JSON.parse(row.entry as string) as Entry);
   }
   addEntry(entry: Entry): void {
     this.#sql('INSERT INTO log (seq, entry) VALUES (?, ?)', entry.seq, JSON.stringify(entry));

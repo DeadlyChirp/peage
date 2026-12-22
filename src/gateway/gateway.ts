@@ -57,7 +57,7 @@ export class Gateway {
 
   async #write(kind: string, data: Record<string, unknown>): Promise<void> {
     const { store, now, sign } = this.#s;
-    const entry = await nextEntry(store.entries().at(-1), kind, data, now());
+    const entry = await nextEntry(store.last(), kind, data, now());
     store.addEntry(entry);
     if (kind !== 'call') store.put('checkpoint', await checkpoint([entry], { sign }, now()));
   }
@@ -120,7 +120,7 @@ export class Gateway {
 
   async #judge(tool: Tool, pin: string, callHash: string, args: Record<string, unknown>, context: CallContext): Promise<Lane> {
     const { store, now, maxEntries } = this.#s;
-    if (store.entries().length >= maxEntries) return closed('full', 'the log of this gateway is full, no further call can pass.');
+    if ((store.last()?.seq ?? 0) + 1 >= maxEntries) return closed('full', 'the log of this gateway is full, no further call can pass.');
     const at = now();
     const call = { tool: tool.name, call: callHash, args: redact(args) };
 
