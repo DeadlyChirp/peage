@@ -5,5 +5,5 @@
 **Agent runs.** `results/runs.json` holds 20 runs recorded by `scripts/record.ts` on 22 December 2026 with `granite4:micro-h` (IBM Granite 4 micro, Apache 2.0) through Ollama. The model weights are not in this repository.
 
 **Fonts**, in `web/public/fonts/`, both under the SIL Open Font License 1.1, texts beside the files:
-- Overpass, by Delve Withrington and contributors, inspired by American road signs. https://github.com/RedHatOfficial/Overpass
-- Share Tech Mono, by Carrois Apostrophe. https://fonts.google.com/specimen/Share+Tech+Mono
+- Overpass, Copyright 2021 The Overpass Project Authors. https://github.com/RedHatOfficial/Overpass
+- Share Tech Mono, Copyright 2012 Carrois Type Design, Ralph du Carrois. https://fonts.google.com/specimen/Share+Tech+Mono

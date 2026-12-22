@@ -1,4 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** Each test is another visitor. Locally the Worker takes this header as it comes; Cloudflare always writes its own. */
+const test = base.extend({
+  extraHTTPHeaders: async ({}, use, info) => { await use({ 'cf-connecting-ip': `10.${info.testId.split('').slice(-3).map((c) => c.charCodeAt(0)).join('.')}` }); },
+});
 
 const errors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
