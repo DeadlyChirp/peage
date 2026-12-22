@@ -29,7 +29,8 @@ export async function openBooth(): Promise<Booth> {
   try {
     const opened = await send(new Request(new URL('/api/sandbox', location.href), { method: 'POST' }));
     if (!opened.ok) throw new Error(`no room: ${opened.status}`);
-    const { id, ownerKey } = (await opened.json()) as { id: string; ownerKey: string };
+    const { id, ownerKey } = (await opened.json()) as { id?: string; ownerKey?: string };
+    if (!id || !ownerKey) return openLocalBooth();
     const key = await send(new Request(new URL('/api/key', location.href)));
     if (!key.ok) throw new Error(`no key: ${key.status}`);
     return at({ id, ownerKey, publicKey: (await key.json()) as JsonWebKey, local: false, send });

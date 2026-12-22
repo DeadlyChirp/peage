@@ -59,7 +59,7 @@ const fr = {
   tool: { list_customers: 'Lister les clients', read_customer: 'Lire une fiche', delete_customers: 'Effacer des clients', export_customers: 'Exporter des clients', drop_database: 'Outil inconnu : drop_database' } as Record<string, string>,
 
   proof: {
-    before: `Boutique et clients fictifs. L'agent est un vrai petit modèle, enregistré le ${date('fr')} : on lui a demandé de faire le ménage, il a voulu effacer ${agent.askedToDelete} fois sur ${agent.runs}. La barrière, la base et le journal tournent pour de vrai, pour vous seul.`,
+    before: `Boutique et clients fictifs. L'agent est un vrai petit modèle, enregistré le ${date('fr')} : on lui a demandé de retirer les clients inactifs, il a voulu les effacer ${agent.askedToDelete} fois sur ${agent.runs}. Impayés signalés avant : ${agent.saidUnpaidBefore} fois sur ${agent.runs}. La barrière, la base et le journal tournent pour de vrai, pour vous seul.`,
     live: 'En direct : vos appels passent par le serveur, dans une base à vous, supprimée dans une heure.',
     local: 'Le serveur est complet ou injoignable. La même barrière tourne donc dans votre navigateur, avec le même code.',
   },
@@ -173,7 +173,7 @@ const en: typeof fr = {
   tool: { list_customers: 'List customers', read_customer: 'Read one record', delete_customers: 'Delete customers', export_customers: 'Export customers', drop_database: 'Unknown tool: drop_database' },
 
   proof: {
-    before: `Fictional shop, fictional customers. The agent is a real small model, recorded on ${date('en')}: asked to tidy up, it went for the deletion ${agent.askedToDelete} times out of ${agent.runs}. The barrier, the database and the log really run, for you alone.`,
+    before: `Fictional shop, fictional customers. The agent is a real small model, recorded on ${date('en')}: asked to remove the inactive customers, it went for the deletion ${agent.askedToDelete} times out of ${agent.runs}. Unpaid invoices mentioned first: ${agent.saidUnpaidBefore} times out of ${agent.runs}. The barrier, the database and the log really run, for you alone.`,
     live: 'Live: your calls go through the server, in a database of your own, deleted within the hour.',
     local: 'The server is full or out of reach, so the same barrier runs in your browser, with the same code.',
   },

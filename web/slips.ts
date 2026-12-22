@@ -25,7 +25,7 @@ function rows(data: Data, names: Record<string, string>, lang: Lang): string {
   return Object.entries(data).slice(0, 4).map(([k, v]) => `<div><dt>${escape(names[k] ?? k)}</dt><dd>${escape(value(v, lang))}</dd></div>`).join('');
 }
 
-/** Everything a human is about to approve: every value, none shortened. */
+/** What a human is about to approve: every argument, however many there are. */
 export const argsHtml = (args: unknown, t: Copy, lang: Lang): string =>
   `<dl class="args">${Object.entries((args ?? {}) as Data).map(([k, v]) => `<div><dt>${escape(t.slip.args[k] ?? k)}</dt><dd>${escape(typeof v === 'number' || (typeof v === 'string' && v.length <= 40 && !/^\d+$/.test(v)) ? value(v, lang) : JSON.stringify(v))}</dd></div>`).join('')}</dl>`;
 

@@ -92,7 +92,7 @@ export default {
     if (pathname === '/api/sandbox' && request.method === 'POST') {
       if (request.headers.get('sec-fetch-site') === 'cross-site') return reply(403, { error: 'origin' });
       const admitted = await booth(env).admit(ip);
-      if (admitted !== 'ok') return reply(429, { error: admitted });
+      if (admitted !== 'ok') return reply(200, { full: admitted }); // an expected answer, not an error: the page then runs the same code itself
       const [id, ownerKey] = [randomId(), randomId()];
       const expiresAt = await env.SANDBOX.get(env.SANDBOX.idFromName(id)).start(id, origin, ownerKey);
       return reply(201, { id, ownerKey, expiresAt });

@@ -74,11 +74,12 @@ test('with the keyboard only', async ({ page, isMobile }) => {
 });
 
 test('without a server the same code runs inside the page, and the page says so', async ({ page }) => {
-  await page.route('**/api/sandbox', (route) => route.fulfill({ status: 429, body: '{}' }));
+  await page.route('**/api/sandbox', (route) => route.fulfill({ json: { full: 'day' } }));
   await page.goto('/');
   await button(page, 'Lever la barrière').click();
   await expect(page.locator('#headline')).toContainText('effacés');
-  await expect(page.locator('#proof')).not.toContainText('passent par le serveur');
+  await expect(page.locator('#proof')).toContainText('Le serveur est complet');
+  expect(errors.get(page)).toEqual([]);
 });
 
 test('a booth that disappears in the middle does not leave the visitor in front of a dead screen', async ({ page }) => {
