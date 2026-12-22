@@ -35,6 +35,7 @@ export async function createApp(settings: Settings): Promise<{ handle: (request:
   const { agentToken, ownerToken, publicUrl, notifyUrl, pages } = settings;
   if (agentToken.length < 24 || ownerToken.length < 24 || agentToken === ownerToken) throw new Error('PEAGE_AGENT_TOKEN and PEAGE_OWNER_TOKEN must differ and have at least 24 characters');
   const db = new DatabaseSync(settings.database);
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL'); // one wait for the disk per write instead of three, and a power cut still loses nothing that was answered
   const store = new SqlStore((query, ...values) => db.prepare(query).all(...values) as Record<string, unknown>[]);
 
   const known = store.get<JsonWebKey>('key');

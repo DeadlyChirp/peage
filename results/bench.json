@@ -1,1 +1,15 @@
-{"measuredOn":"2026-12-22","machine":"","node":"","calls":1000,"direct":{"p50":1,"p95":2},"throughGateway":{"p50":3,"p95":5},"decisionsPerSecond":100000}
+{
+  "measuredOn": "2026-12-22",
+  "machine": "Intel(R) Core(TM) i7-14700HX",
+  "node": "v24.20.0",
+  "calls": 50,
+  "direct": {
+    "p50": 7.49,
+    "p95": 18.16
+  },
+  "throughGateway": {
+    "p50": 49.25,
+    "p95": 56.45
+  },
+  "decisionsPerSecond": 93226
+}

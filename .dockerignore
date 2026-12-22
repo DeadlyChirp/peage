@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-worker
+.git
+.wrangler
+results/*.log
+infra
+.env*

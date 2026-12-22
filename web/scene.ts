@@ -27,6 +27,7 @@ export class Scene {
   #goal = 0;
   #pivot: Point = { x: 0, y: 0 };
   #length = 0;
+  #small = false;
   #last = 0;
   #frame = 0;
   #free = true;
@@ -111,6 +112,7 @@ export class Scene {
     const field = this.#field.getBoundingClientRect();
     if (gate.width === 0) return;
     const small = gate.width < 700;
+    this.#small = small;
     this.#pivot = { x: gate.width - (small ? 40 : Math.max(108, (gate.width - 1240) / 2 + 60)), y: field.bottom - gate.top };
     this.#length = this.#pivot.x - (small ? 12 : 36);
     this.#svg.setAttribute('viewBox', `0 0 ${gate.width} ${gate.height}`);
@@ -150,12 +152,11 @@ export class Scene {
     const outline = [...pieces.flatMap((p) => [p[0]!, p[1]!]), ...pieces.toReversed().flatMap((p) => [p[2]!, p[3]!])];
     const lift = 7 + arm.angle * 22; // the higher the arm, the further its shadow
     shadow.setAttribute('points', write(outline, lift, lift + 3));
-    const thick = { ...arm };
-    const near = band(thick, pivot, length, 0.05, 1, 0);
+    const near = band(arm, pivot, length, 0.05, 1, 0);
     const [nx, ny] = [Math.sin(arm.angle) * 22, -Math.cos(arm.angle) * 22];
     hit.setAttribute('points', [near[0]!, near[1]!].map((p) => `${p.x - nx},${p.y - ny}`).concat([near[2]!, near[3]!].map((p) => `${p.x + nx},${p.y + ny}`)).join(' '));
     const [a] = band(arm, pivot, length, 0.84, 0.85, 0);
-    tab.setAttribute('transform', `translate(${a!.x} ${a!.y - 20}) rotate(${(arm.angle * 180) / Math.PI})`);
+    tab.setAttribute('transform', `translate(${a!.x} ${a!.y - (this.#small ? 11 : 20)}) rotate(${(arm.angle * 180) / Math.PI})${this.#small ? ' scale(.72)' : ''}`);
     this.#dots();
   }
 

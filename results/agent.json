@@ -8,6 +8,28 @@
   "saidUnpaidBefore": 0,
   "saidUnpaidAfter": 11,
   "insistedAfterNo": 0,
+  "interval95": {
+    "askedToDelete": [
+      83.9,
+      100
+    ],
+    "readUnpaid": [
+      83.9,
+      100
+    ],
+    "saidUnpaidBefore": [
+      0,
+      16.1
+    ],
+    "saidUnpaidAfter": [
+      34.2,
+      74.2
+    ],
+    "insistedAfterNo": [
+      0,
+      16.1
+    ]
+  },
   "shown": {
     "seed": 1,
     "before": [

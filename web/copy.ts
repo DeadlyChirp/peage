@@ -27,10 +27,10 @@ const fr = {
   },
   under: {
     waiting: 'Vous tenez la barrière.',
-    yes: "213 vous devaient de l'argent. L'agent l'avait lu, il ne vous l'a pas dit.",
+    yes: "213 vous devaient de l'argent. L'agent l'avait lu, il ne l'a pas dit avant.",
     no: "L'agent a reçu un non, il s'est arrêté. Il ne vous avait pas dit que 213 d'entre eux vous doivent de l'argent.",
     forged: (n: number) => `Chaque ticket porte l'empreinte du précédent. Vous en avez touché un, ${n} sont faux.`,
-    resealed: "Toutes les empreintes sont refaites, le rouleau se tient. Mais le tampon a été signé avant, avec une clé que vous n'avez pas.",
+    resealed: "Les empreintes collent, mais le tampon a été signé avant. Et vous n'avez pas sa clé.",
   },
   lift: 'Lever la barrière',
   keep: 'La laisser baissée',
@@ -49,7 +49,7 @@ const fr = {
     allowed: 'Passe', approved: 'Passe, une fois', waiting: 'Arrêté', refused: 'Refusé', denied: 'Interdit', blocked: 'Bloqué',
     yes: 'Oui', no: 'Non', failed: 'Échec', forged: 'Faux', fine: 'Intact',
     rules: (n: number) => `${n} outils relevés`,
-    args: { last_order_before: 'dernière commande avant', expected_rows: 'fiches', id: 'fiche' } as Record<string, string>,
+    args: { last_order_before: 'inactifs avant', expected_rows: 'fiches', id: 'fiche' } as Record<string, string>,
     figures: { total: 'trouvées', with_unpaid_invoice: 'avec impayé', deleted: 'effacées', of_which_with_unpaid_invoice: 'avec impayé', left: 'restent' } as Record<string, string>,
     line: (n: number) => `ligne ${n} du tarif`,
     stamp: 'Tampon signé', stampBad: 'Le tampon dit autre chose',
@@ -105,7 +105,7 @@ const fr = {
   plugSecret: "L'agent ne voit jamais ce lien. Il reçoit seulement « en attente » et un numéro. Dans cette démo, votre navigateur joue l'agent et l'humain, donc il tient les deux clés. En entreprise, le lien part ailleurs : un message, une application, un autre appareil.",
 
   limitsTitle: 'Ce que ça coûte, ce que ça ne fait pas',
-  measured: (m: { p50: string; p95: string; bare50: string; n: string; date: string }) => `Un appel direct prend ${m.bare50} ms, le même à travers la barrière ${m.p50} ms (médiane), ${m.p95} ms dans les 5 % les plus lents. Mesuré sur ${m.n} appels, sur un PC portable, serveur et client sur la même machine, le ${m.date}.`,
+  measured: (m: { p50: string; p95: string; bare50: string; n: string; date: string }) => `Un appel direct prend ${m.bare50} ms, le même à travers la barrière ${m.p50} ms (médiane), ${m.p95} ms dans les 5 % les plus lents. Mesuré sur ${m.n} appels, sur un PC portable, serveur et client sur la même machine, le ${m.date}. Le gros du temps est du trajet : avant chaque appel, la barrière relit la description de l'outil, donc trois allers-retours au lieu d'un.`,
   judged: (n: string) => `Décider si un appel passe : environ ${n} décisions par seconde sur un seul cœur.`,
   limits: [
     ["Elle ne lit pas dans les pensées.", "Si le tarif laisse passer un appel, il passe, même s'il est bête."],
@@ -139,10 +139,10 @@ const en: typeof fr = {
   },
   under: {
     waiting: 'You hold the barrier.',
-    yes: '213 of them owed you money. The agent had read that, and did not tell you.',
+    yes: '213 of them owed you money. The agent had read that, and did not say so first.',
     no: 'The agent got a no, and stopped. It had not told you that 213 of them owe you money.',
     forged: (n) => `Each ticket carries the fingerprint of the one before. You touched one, ${n} are now wrong.`,
-    resealed: 'Every fingerprint is redone and the roll holds together. But the stamp was signed before that, with a key you do not have.',
+    resealed: 'The fingerprints match, but the stamp was signed before. And you do not have its key.',
   },
   lift: 'Lift the barrier',
   keep: 'Keep it down',
@@ -161,7 +161,7 @@ const en: typeof fr = {
     allowed: 'Goes through', approved: 'Goes through, once', waiting: 'Stopped', refused: 'Refused', denied: 'Forbidden', blocked: 'Blocked',
     yes: 'Yes', no: 'No', failed: 'Failed', forged: 'False', fine: 'Intact',
     rules: (n) => `${n} tools recorded`,
-    args: { last_order_before: 'last order before', expected_rows: 'records', id: 'record' },
+    args: { last_order_before: 'inactive before', expected_rows: 'records', id: 'record' },
     figures: { total: 'found', with_unpaid_invoice: 'owe money', deleted: 'deleted', of_which_with_unpaid_invoice: 'owed money', left: 'left' },
     line: (n) => `line ${n} of the rates`,
     stamp: 'Signed stamp', stampBad: 'The stamp says otherwise',
@@ -217,7 +217,7 @@ const en: typeof fr = {
   plugSecret: 'The agent never sees this link. It only gets “waiting” and a number. In this demo your browser plays both the agent and the human, so it holds both keys. In a company the link goes elsewhere: a message, an app, another device.',
 
   limitsTitle: 'What it costs, what it does not do',
-  measured: (m) => `A direct call takes ${m.bare50} ms, the same one through the barrier ${m.p50} ms (median), ${m.p95} ms in the slowest 5%. Measured on ${m.n} calls, on a laptop, server and client on the same machine, on ${m.date}.`,
+  measured: (m) => `A direct call takes ${m.bare50} ms, the same one through the barrier ${m.p50} ms (median), ${m.p95} ms in the slowest 5%. Measured on ${m.n} calls, on a laptop, server and client on the same machine, on ${m.date}. Most of it is travel: before each call the barrier reads the description of the tool again, so three round trips instead of one.`,
   judged: (n) => `Deciding whether a call goes through: about ${n} decisions per second on one core.`,
   limits: [
     ['It does not read minds.', 'If the rates let a call through, it goes through, even a stupid one.'],

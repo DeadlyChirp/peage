@@ -1,5 +1,6 @@
 import agent from '../results/agent.json' with { type: 'json' };
 import { recompute, reseal, verify, type Entry } from '../src/core/audit.ts';
+import { canonical } from '../src/core/canonical.ts';
 import { openBooth, openLocalBooth, type Booth } from './booth.ts';
 import type { Copy, Lang } from './copy.ts';
 import { openingRoll } from './opening.ts';
@@ -79,17 +80,32 @@ export class Gate {
     this.#scene.set(yes, false, true);
     this.#root.dataset.open = String(yes);
     this.#renderControls();
-    const booth = await this.booth();
-    const { pending } = await booth.state();
-    if (pending[0]) await booth.answer(pending[0], yes);
-    for (const { tool, args } of agent.shown.after) await booth.call(tool, args);
-    await this.#readLog(booth);
+    try {
+      await this.#settle(await this.booth(), yes);
+    } catch {
+      // The booth went away in between (an hour passed, or the network did): the same scene again, inside the page.
+      this.#booth = openLocalBooth().then(async (booth) => { await this.#play(booth); this.#local = true; return booth; });
+      await this.#settle(await this.#booth, yes);
+    }
     delete this.#root.dataset.busy;
     this.render();
     this.#show();
   }
 
-  async #readLog(booth: Booth): Promise<void> {
+  async #settle(booth: Booth, yes: boolean): Promise<void> {
+    const asked = agent.shown.before.at(-1)!;
+    const find = async () => (await booth.state()).pending.find((w) => w.tool === asked.tool && canonical(w.args) === canonical(asked.args));
+    let waiting = await find();
+    if (!waiting) { // a request expires after ten minutes: an agent that is still there asks again
+      await booth.call(asked.tool, asked.args);
+      waiting = await find();
+    }
+    if (!waiting) throw new Error('nothing is waiting at the barrier');
+    await booth.answer(waiting, yes);
+    let passed = false;
+    for (const { tool, args } of agent.shown.after) passed = !(await booth.call(tool, args)).isError;
+    // What the screen is about to say must be what happened.
+    if (passed !== yes) throw new Error('the barrier did not follow the answer');
     const { log } = await booth.state();
     this.#roll = {
       ...log, target: log.entries.findIndex((e) => e.kind === 'approval'),
@@ -110,22 +126,25 @@ export class Gate {
   async #forge(): Promise<void> {
     if (!this.#real || (this.#state !== 'yes' && this.#state !== 'no')) return;
     this.#state = 'forged';
-    const at = this.#real.target ?? -1;
+    const at = this.#real.target;
     const entries = this.#real.entries.map((entry, i) => (i === at ? { ...entry, data: { ...entry.data, answer: this.#answer === 'yes' ? '' : 'yes' } } : entry));
-    await this.#check(entries, at);
+    await this.#check(entries);
   }
 
   async #reseal(): Promise<void> {
     this.#state = 'resealed';
-    await this.#check(await reseal(this.#roll.entries), this.#roll.rubbed);
+    await this.#check(await reseal(this.#roll.entries));
   }
 
-  async #check(entries: Entry[], touched: number | undefined): Promise<void> {
+  async #check(entries: Entry[]): Promise<void> {
     const { publicKey } = await this.booth();
-    const { checkpoint } = this.#roll;
-    this.#roll = { entries, checkpoint, verdict: await verify(entries, checkpoint, publicKey), hashes: await recompute(entries), ...(this.#answer === 'yes' && touched !== undefined ? { rubbed: touched } : {}) };
+    const { checkpoint, target } = this.#roll;
+    this.#roll = {
+      entries, checkpoint, verdict: await verify(entries, checkpoint, publicKey), hashes: await recompute(entries),
+      ...(target === undefined ? {} : { target, ...(this.#answer === 'yes' ? { rubbed: target } : {}) }),
+    };
     this.render();
-    this.#show(touched);
+    this.#show();
   }
 
   #restore(): void {
@@ -148,10 +167,10 @@ export class Gate {
   }
 
   /** On a wide screen the strip is longer than the road: bring the ticket in question into view. */
-  #show(at = this.#roll.target): void {
+  #show(): void {
     const roll = this.#find('roll');
-    const slip = at === undefined ? null : roll.children[at];
-    if (slip instanceof HTMLElement && roll.scrollWidth > roll.clientWidth) roll.scrollLeft = slip.offsetLeft - roll.offsetLeft - 12;
+    const slip = roll.querySelector<HTMLElement>('.mine');
+    if (slip && roll.scrollWidth > roll.clientWidth) roll.scrollLeft = slip.offsetLeft - roll.offsetLeft - 12;
   }
 
   render(): void {

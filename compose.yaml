@@ -1,0 +1,38 @@
+# The gateway and the fictional customer server. Only the gateway is reachable from outside:
+# the server behind sits on a network without a way in or out.
+#   PEAGE_AGENT_TOKEN=$(openssl rand -hex 24) PEAGE_OWNER_TOKEN=$(openssl rand -hex 24) docker compose up --build
+services:
+  peage:
+    build: .
+    ports: ["127.0.0.1:8840:8840"]
+    environment:
+      PEAGE_UPSTREAM: http://customers:8843/mcp
+      PEAGE_PUBLIC_URL: http://localhost:8840
+      PEAGE_AGENT_TOKEN: ${PEAGE_AGENT_TOKEN:?at least 24 characters, for the agent}
+      PEAGE_OWNER_TOKEN: ${PEAGE_OWNER_TOKEN:?at least 24 characters, another one, for the human}
+    volumes: [log:/data]
+    networks: [outside, behind]
+    depends_on: [customers]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  customers:
+    build: .
+    command: ["node/customers.ts"]
+    environment: { HOST: 0.0.0.0, PORT: "8843" }
+    healthcheck: { disable: true }
+    networks: [behind]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  outside:
+  behind:
+    internal: true
+
+volumes:
+  log:

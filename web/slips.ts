@@ -9,7 +9,7 @@ export interface Roll {
   /** Filled in once the fingerprints have been checked in this browser. */
   verdict?: Verdict;
   hashes?: string[];
-  /** The ticket the visitor may rub out, and how the button is called. */
+  /** The ticket with the visitor's own answer. It can be rubbed out as long as the log is whole. */
   target?: number;
   rubbed?: number;
 }
@@ -56,7 +56,7 @@ export function rollHtml(roll: Roll, t: Copy, lang: Lang): string {
     const { title, lines, word, tone } = describe(entry, t, lang);
     const time = entry.at ? new Date(entry.at).toLocaleTimeString(lang === 'fr' ? 'fr-FR' : 'en-GB') : '';
     const wrong = broken.has(i);
-    const state = [tone, wrong ? 'wrong' : '', i === roll.target ? 'target' : '', i === roll.rubbed ? 'rubbed' : ''].join(' ');
+    const state = [tone, wrong ? 'wrong' : '', i === roll.target ? (roll.verdict?.whole ? 'mine target' : 'mine') : '', i === roll.rubbed ? 'rubbed' : ''].join(' ');
     return `<li class="slip ${state}" data-seq="${i}">
       <p class="no"><span>n° ${entry.seq + 1}</span><time>${time}</time></p>
       <h3>${escape(title)}</h3>
