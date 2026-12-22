@@ -117,6 +117,11 @@ h1, h2, h3 { font-weight: 900; line-height: 1; letter-spacing: -0.018em; text-wr
 [data-state='waiting'] .roll .slip { flex-basis: 226px; }
 [data-state='waiting'] .roll .print { display: none; } /* the codes only mean something once there is an answer to protect */
 
+/* A tablet has room for two tickets: the one that stopped must be one of them. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  [data-state='waiting'] .roll .slip { flex: 1 1 0; min-width: 0; }
+  [data-state='waiting'] .roll .slip:nth-last-child(n + 3) { display: none; }
+}
 @media (max-width: 1000px) { .road { grid-template-columns: minmax(0, 1fr) 236px; column-gap: 22px; } }
 
 @media (max-width: 699px) {
