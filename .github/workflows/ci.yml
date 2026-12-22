@@ -43,7 +43,7 @@ jobs:
           docker compose up -d --wait --wait-timeout 60
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8840/mcp)" = 401
           docker compose down
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: { image-ref: "peage:ci", severity: "HIGH,CRITICAL", ignore-unfixed: true, exit-code: "1" }
 
   # Runs only when started by hand, and waits for the approval set on the "production" environment.
