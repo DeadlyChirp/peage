@@ -23,7 +23,7 @@ const fr = {
     waiting: 'Un agent IA veut effacer 4 312 clients.',
     yes: '4 312 clients effacés.',
     no: 'Vos 4 312 clients sont toujours là.',
-    forged: 'Raté. Ça se voit.',
+    forged: 'Raté. Ça\u00a0se\u00a0voit.',
     resealed: 'Encore raté.',
   },
   under: {
@@ -137,7 +137,7 @@ const en: typeof fr = {
     waiting: 'An AI agent wants to delete 4,312 customers.',
     yes: '4,312 customers deleted.',
     no: 'Your 4,312 customers are still here.',
-    forged: 'No luck. It shows.',
+    forged: 'No luck. It\u00a0shows.',
     resealed: 'Still no luck.',
   },
   under: {
