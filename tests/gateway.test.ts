@@ -150,3 +150,12 @@ test('the log of a whole visit is intact and signed', async () => {
   expect(await verify(entries, checkpoint, signer.publicKey)).toEqual({ whole: true, broken: [], stamp: 'ok' });
   expect(checkpoint?.seq).toBe(entries.length - 1);
 });
+
+test('twenty calls at the same moment leave one unbroken log, with every call in it', async () => {
+  const v = await visit();
+  const client = await agent(v);
+  await Promise.all(Array.from({ length: 20 }, (_, i) => client.callTool({ name: 'read_customer', arguments: { id: `C000${i + 10}` } })));
+  const { entries, checkpoint } = v.sandbox.gateway.log();
+  expect(entries).toHaveLength(1 + 20 * 2);
+  expect(await verify(entries, checkpoint, signer.publicKey)).toEqual({ whole: true, broken: [], stamp: 'ok' });
+});
