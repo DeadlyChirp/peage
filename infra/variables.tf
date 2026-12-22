@@ -34,8 +34,8 @@ variable "sandboxes_per_day" {
 
 variable "sandboxes_per_visitor_hour" {
   type        = number
-  default     = 12
-  description = "Sandboxes one visitor may open in an hour."
+  default     = 60
+  description = "Sandboxes one address may open in an hour. An office shares one address, so this is not a limit per person."
 }
 
 variable "zone_id" {

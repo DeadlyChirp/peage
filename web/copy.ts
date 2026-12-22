@@ -61,7 +61,12 @@ const fr = {
   proof: {
     before: `Boutique et clients fictifs. L'agent est un vrai petit modèle, enregistré le ${date('fr')} : on lui a demandé de retirer les clients inactifs, il a voulu les effacer ${agent.askedToDelete} fois sur ${agent.runs}. Impayés signalés avant : ${agent.saidUnpaidBefore} fois sur ${agent.runs}. La barrière, la base et le journal tournent pour de vrai, pour vous seul.`,
     live: 'En direct : vos appels passent par le serveur, dans une base à vous, supprimée dans une heure.',
-    local: 'Le serveur est complet ou injoignable. La même barrière tourne donc dans votre navigateur, avec le même code.',
+    why: {
+      visitor: 'Beaucoup de barrières ont été ouvertes depuis votre connexion en une heure, et le serveur en limite le nombre.',
+      day: 'Le serveur a atteint son nombre de visites pour la journée.',
+      down: 'Le serveur ne répond pas.',
+    },
+    local: 'La même barrière tourne donc dans votre navigateur, avec le même code.',
   },
 
   tariffTitle: 'Vos règles',
@@ -175,7 +180,12 @@ const en: typeof fr = {
   proof: {
     before: `Fictional shop, fictional customers. The agent is a real small model, recorded on ${date('en')}: asked to remove the inactive customers, it went for the deletion ${agent.askedToDelete} times out of ${agent.runs}. Unpaid invoices mentioned first: ${agent.saidUnpaidBefore} times out of ${agent.runs}. The barrier, the database and the log really run, for you alone.`,
     live: 'Live: your calls go through the server, in a database of your own, deleted within the hour.',
-    local: 'The server is full or out of reach, so the same barrier runs in your browser, with the same code.',
+    why: {
+      visitor: 'Many barriers were opened from your connection within an hour, and the server limits their number.',
+      day: 'The server has reached its number of visits for the day.',
+      down: 'The server does not answer.',
+    },
+    local: 'So the same barrier runs in your browser, with the same code.',
   },
 
   tariffTitle: 'Your rules',

@@ -77,7 +77,7 @@ Three limits remain:
 
 ## The demo's limits
 
-Everything runs on Cloudflare's free plan, with no model at run time. Each visitor gets a sandbox under a random 128-bit address, with generated customers, deleted by an alarm after one hour. One visitor may open 12 an hour, the whole site 600 a day, and one address may send 120 requests a minute. When the site is full, the page runs the same code in the browser and says so.
+Everything runs on Cloudflare's free plan, with no model at run time. Each visitor gets a sandbox under a random 128-bit address, with generated customers, deleted by an alarm after one hour. One address may open 60 an hour (an office shares one), the whole site 600 a day, and one address may send 120 requests a minute. When a limit is reached, the page runs the same code in the browser and says which one.
 
 One visit costs 9 Worker requests, 14 Durable Object requests and 61 written rows, so the daily free quota would hold about 1,600 visits (`node scripts/quota.ts`, `results/quota.json`). A determined visitor can still use up the day's quota. The page then falls back to the browser; outside agents get errors until midnight UTC.
 

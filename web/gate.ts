@@ -1,7 +1,7 @@
 import agent from '../results/agent.json' with { type: 'json' };
 import { recompute, reseal, verify, type Entry } from '../src/core/audit.ts';
 import { canonical } from '../src/core/canonical.ts';
-import { openBooth, openLocalBooth, type Booth } from './booth.ts';
+import { openBooth, openLocalBooth, type Booth, type Refusal } from './booth.ts';
 import type { Copy, Lang } from './copy.ts';
 import { openingRoll } from './opening.ts';
 import { Scene } from './scene.ts';
@@ -22,7 +22,7 @@ export class Gate {
   /** The log as the server wrote it, kept to put things right after a forgery. */
   #real: Roll | null = null;
   #booth: Promise<Booth> | null = null;
-  #local: boolean | null = null;
+  #local: Refusal | false | null = null;
   #rubbing = 0;
 
   constructor(root: HTMLElement, copy: Copy, lang: Lang) {
@@ -52,7 +52,7 @@ export class Gate {
       try {
         await this.#play(booth);
       } catch {
-        booth = await openLocalBooth();
+        booth = await openLocalBooth('down');
         await this.#play(booth);
       }
       this.#local = booth.local;
@@ -84,7 +84,7 @@ export class Gate {
       await this.#settle(await this.booth(), yes);
     } catch {
       // The booth went away in between (an hour passed, or the network did): the same scene again, inside the page.
-      this.#booth = openLocalBooth().then(async (booth) => { await this.#play(booth); this.#local = true; return booth; });
+      this.#booth = openLocalBooth('down').then(async (booth) => { await this.#play(booth); this.#local = booth.local; return booth; });
       await this.#settle(await this.#booth, yes);
     }
     delete this.#root.dataset.busy;
@@ -197,7 +197,7 @@ export class Gate {
 
   #renderProof(): void {
     const { proof } = this.#copy;
-    this.#find('proof').textContent = `${proof.before} ${this.#local === null ? '' : this.#local ? proof.local : proof.live}`;
+    this.#find('proof').textContent = `${proof.before} ${this.#local === null ? '' : this.#local ? `${proof.why[this.#local]} ${proof.local}` : proof.live}`;
   }
 
   #renderControls(): void {

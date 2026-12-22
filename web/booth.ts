@@ -5,8 +5,12 @@ import { metaOf, MODERN, type ToolResult } from '../src/mcp/wire.ts';
  * This visitor's barrier, seen from the page. The page plays two parts, each with its own key: the agent
  * (`call`, only knows the MCP address) and the human (`answer`, `state`, holds the owner's key).
  */
+/** Why the barrier runs inside the page: too many opened from this address, the day's quota is used, or no answer. */
+export type Refusal = 'visitor' | 'day' | 'down';
+
 export interface Booth {
-  local: boolean;
+  /** False on the server. */
+  local: Refusal | false;
   url: string;
   link(waiting: Waiting): string;
   call(tool: string, args: Record<string, unknown>): Promise<ToolResult>;
@@ -19,7 +23,7 @@ export interface Booth {
   publicKey: JsonWebKey;
 }
 
-export interface Address { id: string; ownerKey: string; publicKey: JsonWebKey; local: boolean; send: (request: Request) => Promise<Response> }
+export interface Address { id: string; ownerKey: string; publicKey: JsonWebKey; local: Refusal | false; send: (request: Request) => Promise<Response> }
 
 const TIMEOUT = 8000;
 const send = (request: Request) => fetch(new Request(request, { signal: AbortSignal.timeout(TIMEOUT) }));
@@ -29,17 +33,17 @@ export async function openBooth(): Promise<Booth> {
   try {
     const opened = await send(new Request(new URL('/api/sandbox', location.href), { method: 'POST' }));
     if (!opened.ok) throw new Error(`no room: ${opened.status}`);
-    const { id, ownerKey } = (await opened.json()) as { id?: string; ownerKey?: string };
-    if (!id || !ownerKey) return openLocalBooth();
+    const { id, ownerKey, full } = (await opened.json()) as { id?: string; ownerKey?: string; full?: 'visitor' | 'day' };
+    if (!id || !ownerKey) return openLocalBooth(full ?? 'down');
     const key = await send(new Request(new URL('/api/key', location.href)));
     if (!key.ok) throw new Error(`no key: ${key.status}`);
     return at({ id, ownerKey, publicKey: (await key.json()) as JsonWebKey, local: false, send });
   } catch {
-    return openLocalBooth();
+    return openLocalBooth('down');
   }
 }
 
-export const openLocalBooth = async (): Promise<Booth> => at(await (await import('./local.ts')).openLocal());
+export const openLocalBooth = async (why: Refusal): Promise<Booth> => at(await (await import('./local.ts')).openLocal(why));
 
 function at({ id, ownerKey, publicKey, local, send }: Address): Booth {
   const url = new URL(`/mcp/${id}`, location.href).href;

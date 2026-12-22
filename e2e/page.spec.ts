@@ -78,14 +78,16 @@ test('with the keyboard only', async ({ page, isMobile }) => {
   await expect(page.locator('#headline')).toContainText('toujours là');
 });
 
-test('without a server the same code runs inside the page, and the page says so', async ({ page }) => {
-  await page.route('**/api/sandbox', (route) => route.fulfill({ json: { full: 'day' } }));
-  await page.goto('/');
-  await button(page, 'Lever la barrière').click();
-  await expect(page.locator('#headline')).toContainText('effacés');
-  await expect(page.locator('#proof')).toContainText('Le serveur est complet');
-  expect(errors.get(page)).toEqual([]);
-});
+for (const [full, said] of [['day', 'nombre de visites pour la journée'], ['visitor', 'depuis votre connexion']] as const) {
+  test(`without room on the server (${full}) the same code runs inside the page, and the page says why`, async ({ page }) => {
+    await page.route('**/api/sandbox', (route) => route.fulfill({ json: { full } }));
+    await page.goto('/');
+    await button(page, 'Lever la barrière').click();
+    await expect(page.locator('#headline')).toContainText('effacés');
+    await expect(page.locator('#proof')).toContainText(said);
+    expect(errors.get(page)).toEqual([]);
+  });
+}
 
 test('a booth that disappears in the middle does not leave the visitor in front of a dead screen', async ({ page }) => {
   await page.goto('/');
